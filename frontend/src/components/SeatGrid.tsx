@@ -1,3 +1,5 @@
+
+
 "use client";
 
 type SeatGridProps = {
@@ -23,62 +25,62 @@ export default function SeatGrid({
     }
   };
 
-  const getSeatColor = (seat: any) => {
+  const getSeatStyle = (seat: any) => {
     if (seat.status === "booked") {
-      return "bg-red-600 cursor-not-allowed shadow-md";
+      return "bg-[var(--color-coral)] text-[var(--color-curtain)] cursor-not-allowed opacity-90";
     }
     if (seat.status === "reserved") {
-      return "bg-yellow-500 cursor-not-allowed shadow-md";
+      return "bg-[var(--color-violet)] text-[var(--color-curtain)] cursor-not-allowed opacity-90";
     }
     if (selectedSeats.includes(seat.seatNumber)) {
       return disabled
-        ? "bg-blue-400 text-white cursor-not-allowed shadow-md"
-        : "bg-blue-600 text-white hover:bg-blue-700 shadow-lg scale-105 cursor-pointer";
+        ? "bg-[var(--color-gold)] text-[var(--color-curtain)] opacity-70 cursor-not-allowed"
+        : "bg-[var(--color-gold)] text-[var(--color-curtain)] shadow-[0_0_0_3px_rgba(244,185,66,0.25)] scale-105 cursor-pointer";
     }
     if (disabled) {
-      return "bg-green-200 text-green-800 opacity-70 cursor-not-allowed";
+      return "bg-[var(--color-emerald)] text-[var(--color-curtain)] opacity-40 cursor-not-allowed";
     }
-    return "bg-green-500 text-white hover:bg-green-600 cursor-pointer shadow-md hover:shadow-lg transform hover:scale-105";
+    return "bg-[var(--color-emerald)] text-[var(--color-curtain)] cursor-pointer hover:-translate-y-0.5 hover:shadow-[0_8px_18px_-6px_rgba(43,201,160,0.6)]";
   };
 
   return (
     <div className="w-full">
-      {/* Legend */}
-      <div className="mb-6 flex flex-wrap gap-4 sm:gap-6 bg-gray-50 p-3 sm:p-4 rounded-lg border border-gray-200">
-        <div className="flex items-center gap-2 sm:gap-3">
-          <div className="w-5 h-5 sm:w-8 sm:h-8 bg-green-500 rounded shadow-md flex-shrink-0"></div>
-          <span className="text-sm sm:text-base font-semibold text-gray-900">Available</span>
-        </div>
-        <div className="flex items-center gap-2 sm:gap-3">
-          <div className="w-5 h-5 sm:w-8 sm:h-8 bg-blue-600 rounded shadow-md flex-shrink-0"></div>
-          <span className="text-sm sm:text-base font-semibold text-gray-900">Selected</span>
-        </div>
-        <div className="flex items-center gap-2 sm:gap-3">
-          <div className="w-5 h-5 sm:w-8 sm:h-8 bg-yellow-500 rounded shadow-md flex-shrink-0"></div>
-          <span className="text-sm sm:text-base font-semibold text-gray-900">Reserved</span>
-        </div>
-        <div className="flex items-center gap-2 sm:gap-3">
-          <div className="w-5 h-5 sm:w-8 sm:h-8 bg-red-600 rounded shadow-md flex-shrink-0"></div>
-          <span className="text-sm sm:text-base font-semibold text-gray-900">Booked</span>
-        </div>
-      </div>
-
       {/* Screen indicator */}
-      <div className="mb-6 flex flex-col items-center gap-2">
-        <div className="w-full max-w-2xl h-2 sm:h-3 rounded-t-full bg-gradient-to-r from-blue-300 via-blue-500 to-blue-300 shadow-[0_8px_18px_-4px_rgba(37,99,235,0.55)]" />
-        <span className="text-[10px] sm:text-xs tracking-[0.3em] text-gray-400 font-semibold uppercase">
+      <div className="mb-7 flex flex-col items-center gap-2.5">
+        <div className="w-full max-w-xl h-[10px] rounded-t-full bg-[linear-gradient(90deg,transparent,var(--color-gold)_50%,transparent)] shadow-[0_14px_36px_-6px_rgba(244,185,66,0.5)] animate-screen-glow" />
+        <span className="font-[family-name:var(--font-mono)] text-[10px] sm:text-xs tracking-[0.35em] text-[var(--color-ink-muted)] uppercase">
           Screen this way
         </span>
       </div>
 
-      {/* Seats Grid — auto-fills columns based on available width, no more fixed grid-cols-5 */}
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(48px,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(56px,1fr))] gap-2 sm:gap-3 md:gap-4 p-3 sm:p-6 bg-gray-100 rounded-lg border-2 border-gray-300">
+      {/* Legend */}
+      <div className="mb-6 flex flex-wrap gap-4 sm:gap-6 bg-[var(--color-curtain-raised)] p-3 sm:p-4 rounded-xl border border-[var(--color-curtain-line)]">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-[5px] bg-[var(--color-emerald)] flex-shrink-0" />
+          <span className="text-sm font-semibold text-[var(--color-paper)]">Available</span>
+        </div>
+        <div className="flex items-center gap-2 sm:gap-3">
+          <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-[5px] bg-[var(--color-gold)] flex-shrink-0" />
+          <span className="text-sm font-semibold text-[var(--color-paper)]">Selected</span>
+        </div>
+        <div className="flex items-center gap-2 sm:gap-3">
+          <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-[5px] bg-[var(--color-violet)] flex-shrink-0" />
+          <span className="text-sm font-semibold text-[var(--color-paper)]">Reserved</span>
+        </div>
+        <div className="flex items-center gap-2 sm:gap-3">
+          <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-[5px] bg-[var(--color-coral)] flex-shrink-0" />
+          <span className="text-sm font-semibold text-[var(--color-paper)]">Booked</span>
+        </div>
+      </div>
+
+      {/* Seats Grid */}
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(46px,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(54px,1fr))] gap-2 sm:gap-3 md:gap-3.5 p-3 sm:p-6 bg-[var(--color-curtain-raised)] rounded-xl border border-[var(--color-curtain-line)]">
         {seats.map((seat) => (
           <button
             key={seat._id}
             onClick={() => toggleSeat(seat)}
             disabled={disabled || seat.status !== "available"}
-            className={`aspect-square p-1 sm:p-2 rounded-lg border-2 border-gray-400 font-bold text-xs sm:text-base transition-all duration-200 ${getSeatColor(
+            className={`aspect-square rounded-[7px_7px_3px_3px] font-[family-name:var(--font-mono)] font-semibold text-[11px] sm:text-sm transition-all duration-150 ${getSeatStyle(
               seat
             )} text-center flex items-center justify-center`}
             title={`Seat ${seat.seatNumber} - ${seat.status}`}
@@ -90,15 +92,15 @@ export default function SeatGrid({
 
       {/* Selected Seats Summary */}
       {selectedSeats.length > 0 && (
-        <div className="mt-6 sm:mt-8 p-4 sm:p-6 bg-blue-50 border-2 border-blue-200 rounded-lg">
-          <p className="font-bold text-gray-900 mb-3 text-base sm:text-lg">
-            📍 Selected Seats ({selectedSeats.length}):
+        <div className="mt-6 sm:mt-8 p-4 sm:p-6 bg-[var(--color-curtain-raised)] border border-[var(--color-gold-dim)] rounded-xl">
+          <p className="font-bold text-[var(--color-paper)] mb-3 text-sm sm:text-base">
+            📍 Selected Seats ({selectedSeats.length})
           </p>
           <div className="flex flex-wrap gap-2">
             {selectedSeats.map((seat) => (
               <span
                 key={seat}
-                className="bg-blue-600 text-white px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg font-bold shadow-md text-sm sm:text-base"
+                className="bg-[var(--color-gold)] text-[var(--color-curtain)] px-3 py-1.5 rounded-lg font-[family-name:var(--font-mono)] font-bold text-sm"
               >
                 {seat}
               </span>

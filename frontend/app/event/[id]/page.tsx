@@ -1,14 +1,13 @@
-﻿"use client";
+﻿
+"use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   getEventById,
-
   reserveSeats,
   confirmBooking,
-
 } from "@/src/api/booking.api";
 import LoadingSpinner from "@/src/components/LoadingSpinner";
 import SeatGrid from "@/src/components/SeatGrid";
@@ -48,31 +47,29 @@ export default function EventBookingPage() {
   }, [reservation]);
 
   const loadAll = useCallback(async () => {
-  try {
-    setLoading(true);
+    try {
+      setLoading(true);
+      const data = await getEventById(id);
+      setEvent(data.event);
+      setSeats(data.seats || []);
+    } catch (error: any) {
+      setToast({
+        message: error.message || "Failed to load this event",
+        type: "error",
+      });
+    } finally {
+      setLoading(false);
+    }
+  }, [id]);
 
-    const data = await getEventById(id);
-
-    setEvent(data.event);
-    setSeats(data.seats || []);
-  } catch (error: any) {
-    setToast({
-      message: error.message || "Failed to load this event",
-      type: "error",
-    });
-  } finally {
-    setLoading(false);
-  }
-}, [id]);
-
- const refreshSeats = useCallback(async () => {
-  try {
-    const data = await getEventById(id);
-    setSeats(data.seats || []);
-  } catch {
-    //
-  }
-}, [id]);
+  const refreshSeats = useCallback(async () => {
+    try {
+      const data = await getEventById(id);
+      setSeats(data.seats || []);
+    } catch {
+      //
+    }
+  }, [id]);
 
   useEffect(() => {
     loadAll();
@@ -91,12 +88,20 @@ export default function EventBookingPage() {
     if (selectedSeats.length === 0) return;
     setIsReserving(true);
     try {
-    const result = await reserveSeats({
-  userId: "user123",
-  eventId: id,
-  seatNumbers: selectedSeats,
+      const result = await reserveSeats({
+        
+        userId: "user123",
+        eventId: id,
+        seatNumbers: selectedSeats,
+      });
+      setReservation({ reservationId: result._id, expiresAt: result.expiresAt });
+      console.log("Reserve API response:", result);
+
+      console.log("Saved reservation:", {
+  reservationId: result._id,
+  expiresAt: result.expiresAt,
 });
-      setReservation({ reservationId: result.reservationId, expiresAt: result.expiresAt });
+
       setToast({
         message: "Seats reserved — complete your booking within 10 minutes.",
         type: "success",
@@ -128,7 +133,7 @@ export default function EventBookingPage() {
         setIsCancelling(false);
         await refreshSeats();
         if (!silent) {
-          setToast({ message: "Reservation cancelled — seats are available again.", type: "info" });
+          setToast({ message: "Reservation released — seats are available again.", type: "info" });
         }
       }
     },
@@ -144,6 +149,9 @@ export default function EventBookingPage() {
   }, [releaseReservation]);
 
   const handleConfirmBooking = async () => {
+      console.log("Reservation:", reservation);
+
+      
     if (!reservation) return;
     setIsConfirming(true);
     try {
@@ -183,10 +191,10 @@ export default function EventBookingPage() {
 
   if (!event) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-indigo-50 p-6 text-center">
+      <div className="min-h-screen flex items-center justify-center bg-[var(--color-curtain)] p-6 text-center">
         <div>
-          <p className="text-xl text-gray-600 mb-4">We couldn't find that event.</p>
-          <Link href="/" className="text-blue-600 font-bold hover:underline">
+          <p className="text-xl text-[var(--color-ink-muted)] mb-4">We couldn&rsquo;t find that event.</p>
+          <Link href="/" className="text-[var(--color-gold)] font-bold hover:underline">
             ← Back to events
           </Link>
         </div>
@@ -195,31 +203,31 @@ export default function EventBookingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 pb-28">
+    <div className="min-h-screen bg-[var(--color-curtain)] pb-32">
       <div className="max-w-5xl mx-auto p-4 sm:p-6 lg:p-10">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-blue-600 font-bold mb-6 hover:underline"
+          className="inline-flex items-center gap-2 text-[var(--color-gold)] font-bold text-sm mb-6 hover:underline"
         >
           ← Back to events
         </Link>
 
         <div className="mb-6 sm:mb-8">
-          <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-2">
+          <h1 className="font-[family-name:var(--font-display)] font-normal text-4xl sm:text-5xl lg:text-6xl tracking-wide text-[var(--color-paper)] leading-[0.95] mb-3">
             {event.name}
           </h1>
-          <div className="flex flex-wrap gap-x-6 gap-y-2 text-gray-700">
-            <span className="flex items-center gap-2 font-medium text-sm sm:text-base">
+          <div className="flex flex-wrap gap-x-6 gap-y-2 text-[var(--color-ink-muted)]">
+            <span className="flex items-center gap-2 font-medium text-sm">
               📍 {event.venue}
             </span>
-            <span className="flex items-center gap-2 font-medium text-sm sm:text-base">
+            <span className="flex items-center gap-2 font-medium text-sm">
               📅 {formatDate(event.dateTime)}
             </span>
           </div>
         </div>
 
         {reservation && (
-          <div className="mb-6">
+          <div className="mb-7">
             <Timer
               key={reservation.reservationId}
               initialSeconds={RESERVATION_SECONDS}
@@ -236,29 +244,39 @@ export default function EventBookingPage() {
         />
       </div>
 
-      {/* Sticky booking bar */}
+      {/* Sticky ticket-stub booking bar */}
       {selectedSeats.length > 0 && (
-        <div className="fixed bottom-0 left-0 right-0 bg-white border-t-2 border-gray-200 shadow-2xl z-40">
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-10 py-3 sm:py-4 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
-            <div className="text-center sm:text-left">
-              <p className="font-bold text-gray-900 text-sm sm:text-base">
-                {selectedSeats.length} seat{selectedSeats.length > 1 ? "s" : ""} selected
+        <div className="fixed bottom-0 left-0 right-0 z-40 px-4 pb-4 sm:px-6 sm:pb-6">
+          <div className="max-w-2xl mx-auto bg-[var(--color-curtain-raised)] border border-[var(--color-curtain-line)] rounded-2xl shadow-[0_24px_60px_-18px_rgba(0,0,0,0.65)] flex flex-col sm:flex-row items-stretch overflow-hidden animate-rise-in">
+            {/* Stub / summary half */}
+            <div className="relative flex-1 px-5 py-4 sm:py-4">
+              <div className="hidden sm:block ticket-notch -right-2.5 -top-2.5" />
+              <div className="hidden sm:block ticket-notch -right-2.5 -bottom-2.5" />
+              <div className="hidden sm:block absolute right-0 top-0 bottom-0 border-r-2 border-dashed border-[var(--color-curtain-line)]" />
+              <p className="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.15em] text-[var(--color-ink-muted)] uppercase mb-1">
+                Your selection
+              </p>
+              <p className="font-bold text-[var(--color-paper)] text-sm sm:text-base">
+                {selectedSeats.length} seat{selectedSeats.length > 1 ? "s" : ""} · {selectedSeats.join(", ")}
               </p>
               {totalPrice > 0 && (
-                <p className="text-gray-600 font-medium text-sm sm:text-base">
-                  Total: ₹{totalPrice}
+                <p className="font-[family-name:var(--font-mono)] text-[var(--color-gold)] text-sm mt-0.5">
+                  ₹{totalPrice}
                 </p>
               )}
             </div>
 
-            <div className="flex gap-3 w-full sm:w-auto">
+            {/* Action half */}
+            <div className="flex items-center gap-3 p-4 sm:p-4 border-t sm:border-t-0 border-[var(--color-curtain-line)]">
               {!reservation ? (
                 <button
                   onClick={handleReserve}
                   disabled={isReserving}
-                  className="flex-1 sm:flex-none bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold py-3 px-8 rounded-lg hover:from-blue-700 hover:to-indigo-700 disabled:opacity-50 transition-all duration-200 flex items-center justify-center gap-2"
+                  className="flex-1 sm:flex-none bg-[var(--color-gold)] text-[var(--color-curtain)] font-bold text-sm py-3 px-6 rounded-lg hover:brightness-110 disabled:opacity-50 transition-all duration-200 flex items-center justify-center gap-2"
                 >
-                  {isReserving && <span className="animate-spin">⏳</span>}
+                  {isReserving && (
+                    <span className="w-3.5 h-3.5 rounded-full border-2 border-[var(--color-curtain)] border-t-transparent animate-spin" />
+                  )}
                   Reserve Seats
                 </button>
               ) : (
@@ -266,16 +284,16 @@ export default function EventBookingPage() {
                   <button
                     onClick={() => setShowCancelModal(true)}
                     disabled={isCancelling}
-                    className="px-5 sm:px-6 py-3 border-2 border-gray-300 rounded-lg font-bold text-gray-900 hover:bg-gray-100 disabled:opacity-50 transition-all duration-200"
+                    className="px-4 sm:px-5 py-3 border-[1.5px] border-[var(--color-curtain-line)] rounded-lg font-bold text-sm text-[var(--color-paper)] hover:border-[var(--color-coral)] hover:text-[var(--color-coral)] disabled:opacity-50 transition-all duration-200"
                   >
-                    Cancel
+                    Release
                   </button>
                   <button
                     onClick={() => setShowBookModal(true)}
                     disabled={isConfirming}
-                    className="flex-1 sm:flex-none bg-gradient-to-r from-green-600 to-emerald-600 text-white font-bold py-3 px-8 rounded-lg hover:from-green-700 hover:to-emerald-700 disabled:opacity-50 transition-all duration-200"
+                    className="flex-1 sm:flex-none bg-[var(--color-gold)] text-[var(--color-curtain)] font-bold text-sm py-3 px-6 rounded-lg hover:brightness-110 disabled:opacity-50 transition-all duration-200"
                   >
-                    Confirm Booking
+                    Book Now
                   </button>
                 </>
               )}
@@ -287,19 +305,38 @@ export default function EventBookingPage() {
       {showBookModal && (
         <ConfirmationModal
           title="Confirm your booking"
-          message={`Book ${selectedSeats.length} seat${selectedSeats.length > 1 ? "s" : ""} (${selectedSeats.join(
-            ", "
-          )})${totalPrice > 0 ? ` for ₹${totalPrice}` : ""}? This can't be undone.`}
-          confirmText="Book Now"
+          message="This can't be undone — your seats are locked in the moment you confirm."
+          confirmText="Confirm & Book"
           cancelText="Go back"
           isLoading={isConfirming}
           onConfirm={handleConfirmBooking}
           onCancel={() => setShowBookModal(false)}
+          rows={[
+            { label: "Event", value: event.name },
+            { label: "Seats", value: selectedSeats.join(", ") },
+            ...(totalPrice > 0 ? [{ label: "Total", value: `₹${totalPrice}` }] : []),
+          ]}
+        />
+      )}
+
+      {showCancelModal && (
+        <ConfirmationModal
+          title="Release these seats?"
+          message="Your held seats will go back on sale immediately for other guests."
+          confirmText="Release Seats"
+          cancelText="Keep Holding"
+          tone="danger"
+          isLoading={isCancelling}
+          onConfirm={async () => {
+            await releaseReservation();
+            setShowCancelModal(false);
+          }}
+          onCancel={() => setShowCancelModal(false)}
         />
       )}
 
       {toast && (
-        <div className="fixed bottom-24 inset-x-4 sm:inset-x-auto sm:right-4 z-50">
+        <div className="fixed bottom-28 inset-x-4 sm:inset-x-auto sm:right-4 z-50">
           <Toast {...toast} onClose={() => setToast(null)} />
         </div>
       )}

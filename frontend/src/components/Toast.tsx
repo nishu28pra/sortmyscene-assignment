@@ -1,58 +1,54 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+
+export type ToastType = "success" | "error" | "info" | "warning";
 
 export type ToastProps = {
   message: string;
-  type: "success" | "error" | "warning" | "info";
-  duration?: number;
+  type?: ToastType;
   onClose?: () => void;
 };
 
-export default function Toast({ message, type, duration = 4000, onClose }: ToastProps) {
-  const [isVisible, setIsVisible] = useState(true);
+const ACCENTS: Record<ToastType, { border: string; icon: string }> = {
+  success: { border: "var(--color-emerald)", icon: "✓" },
+  error: { border: "var(--color-coral)", icon: "✕" },
+  warning: { border: "var(--color-gold)", icon: "!" },
+  info: { border: "var(--color-violet)", icon: "i" },
+};
 
+export default function Toast({ message, type = "info", onClose }: ToastProps) {
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsVisible(false);
-      onClose?.();
-    }, duration);
-
+    const timer = setTimeout(() => onClose?.(), 4000);
     return () => clearTimeout(timer);
-  }, [duration, onClose]);
+  }, [onClose]);
 
-  if (!isVisible) return null;
-
-  const styles = {
-    success: "bg-green-600 border-l-4 border-green-700",
-    error: "bg-red-600 border-l-4 border-red-700",
-    warning: "bg-yellow-600 border-l-4 border-yellow-700",
-    info: "bg-blue-600 border-l-4 border-blue-700",
-  };
-
-  const icons = {
-    success: "✓",
-    error: "✕",
-    warning: "⚠",
-    info: "ℹ",
-  };
+  const accent = ACCENTS[type];
 
   return (
     <div
       role="status"
-      className={`${styles[type]} text-white px-4 sm:px-6 py-3 sm:py-4 rounded-lg shadow-2xl flex items-center justify-between gap-3 sm:gap-4 animate-in fade-in slide-in-from-bottom-4 duration-300 w-full sm:max-w-sm`}
+      className="animate-rise-in flex items-start gap-3 bg-[var(--color-curtain-raised)] border border-[var(--color-curtain-line)] rounded-xl shadow-[0_16px_40px_-14px_rgba(0,0,0,0.6)] px-4 py-3.5 pr-3 max-w-sm"
+      style={{ borderLeft: `4px solid ${accent.border}` }}
     >
-      <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-        <span className="text-lg sm:text-xl font-bold flex-shrink-0">{icons[type]}</span>
-        <span className="font-semibold text-sm sm:text-base break-words">{message}</span>
-      </div>
-      <button
-        onClick={() => setIsVisible(false)}
-        aria-label="Dismiss"
-        className="font-bold hover:opacity-75 transition-opacity flex-shrink-0 text-lg"
+      <span
+        className="flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold mt-0.5"
+        style={{ background: accent.border, color: "var(--color-curtain)" }}
       >
-        ×
-      </button>
+        {accent.icon}
+      </span>
+      <p className="text-sm font-semibold text-[var(--color-paper)] leading-snug flex-1">
+        {message}
+      </p>
+      {onClose && (
+        <button
+          onClick={onClose}
+          aria-label="Dismiss"
+          className="flex-shrink-0 text-[var(--color-ink-muted)] hover:text-[var(--color-paper)] transition-colors text-lg leading-none px-1"
+        >
+          ×
+        </button>
+      )}
     </div>
   );
 }
